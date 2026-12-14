@@ -13,16 +13,14 @@ import { Reveal } from "@/components/motion/Reveal";
 import { getSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Contact us",
-  description: "Get in touch with Pretty Little Picks on WhatsApp, TikTok or via our enquiry form.",
+  description: "Get in touch with Pretty Little Picks on WhatsApp, TikTok or via our contact form.",
   alternates: { canonical: "/contact" },
 };
 
-export default async function ContactPage() {
-  const s = await getSettings();
+export default function ContactPage() {
+  const s = getSettings();
   const cards = [
     {
       icon: <WhatsApp />,

@@ -1,40 +1,29 @@
 import type { MetadataRoute } from "next";
-import { prisma } from "@/lib/prisma";
+import { getPublicProducts } from "@/lib/products";
 import { siteUrl } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): MetadataRoute.Sitemap {
   const statics = [
     "",
     "/shop",
     "/resellers",
     "/our-story",
     "/contact",
-    "/track",
     "/terms",
     "/privacy",
     "/returns",
     "/delivery",
   ];
-  let products: { slug: string; updatedAt: Date }[] = [];
-  try {
-    products = await prisma.product.findMany({
-      where: { status: { not: "HIDDEN" } },
-      select: { slug: true, updatedAt: true },
-    });
-  } catch {
-    /* DB unavailable at build: static routes only */
-  }
   return [
     ...statics.map((p) => ({
       url: siteUrl(p || "/"),
       changeFrequency: "weekly" as const,
       priority: p === "" ? 1 : 0.7,
     })),
-    ...products.map((p) => ({
+    ...getPublicProducts().map((p) => ({
       url: siteUrl(`/shop/${p.slug}`),
-      lastModified: p.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),

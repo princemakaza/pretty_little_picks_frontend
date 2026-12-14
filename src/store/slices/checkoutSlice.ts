@@ -1,35 +1,28 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-export type CheckoutStep = "details" | "review" | "redirecting";
+/** details → the form; ready → order prepared, waiting for the shopper to send it on WhatsApp */
+export type CheckoutStep = "details" | "ready";
 
 export type CheckoutState = {
   step: CheckoutStep;
-  submitting: boolean;
-  error: string | null;
   orderNumber: string | null;
+  /** Pre-filled WhatsApp link for the prepared order */
+  whatsappUrl: string | null;
 };
 
-const initialState: CheckoutState = { step: "details", submitting: false, error: null, orderNumber: null };
+const initialState: CheckoutState = { step: "details", orderNumber: null, whatsappUrl: null };
 
 const checkoutSlice = createSlice({
   name: "checkout",
   initialState,
   reducers: {
-    setStep(state, action: PayloadAction<CheckoutStep>) {
-      state.step = action.payload;
+    orderPrepared(state, action: PayloadAction<{ orderNumber: string; whatsappUrl: string }>) {
+      state.step = "ready";
+      state.orderNumber = action.payload.orderNumber;
+      state.whatsappUrl = action.payload.whatsappUrl;
     },
-    submitStarted(state) {
-      state.submitting = true;
-      state.error = null;
-    },
-    submitFailed(state, action: PayloadAction<string>) {
-      state.submitting = false;
-      state.error = action.payload;
-    },
-    submitSucceeded(state, action: PayloadAction<string>) {
-      state.submitting = false;
-      state.orderNumber = action.payload;
-      state.step = "redirecting";
+    backToDetails(state) {
+      state.step = "details";
     },
     resetCheckout() {
       return initialState;
@@ -37,5 +30,5 @@ const checkoutSlice = createSlice({
   },
 });
 
-export const { setStep, submitStarted, submitFailed, submitSucceeded, resetCheckout } = checkoutSlice.actions;
+export const { orderPrepared, backToDetails, resetCheckout } = checkoutSlice.actions;
 export default checkoutSlice.reducer;

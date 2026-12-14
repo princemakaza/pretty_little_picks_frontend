@@ -19,14 +19,14 @@ export default function TermsPage() {
           h: "Orders and minimum quantities",
           p: [
             "Each product has a minimum order quantity (MOQ) shown on the product page. Colourways of the same product count together towards the MOQ.",
-            "An order is confirmed once payment has been received. We may cancel and refund an order if stock runs out or a pricing error is found.",
+            "Orders are placed on WhatsApp. An order is confirmed once we have confirmed stock and received payment. We may cancel and refund an order if stock runs out or a pricing error is found.",
           ],
         },
         {
           h: "Prices and payment",
           p: [
-            "All prices are in South African Rand (ZAR) and are per pack. Delivery is charged at checkout.",
-            "Online payments are processed securely by PayFast. We never see or store your card details.",
+            "All prices are in South African Rand (ZAR) and are per pack. Delivery is added to your order total.",
+            "We send payment details on WhatsApp after you place your order. Nothing is charged on this website.",
           ],
         },
         {

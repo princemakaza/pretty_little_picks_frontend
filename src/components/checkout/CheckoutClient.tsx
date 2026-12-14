@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import NextLink from "next/link";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,65 +10,43 @@ import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
 import Button from "@mui/material/Button";
-import Alert from "@mui/material/Alert";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormHelperText from "@mui/material/FormHelperText";
-import CircularProgress from "@mui/material/CircularProgress";
-import LockOutlined from "@mui/icons-material/LockOutlined";
+import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 import WhatsApp from "@mui/icons-material/WhatsApp";
 import { checkoutDetailsSchema, type CheckoutDetails } from "@/lib/validation";
 import { SA_PROVINCES } from "@/lib/types";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector, useCartReady } from "@/store/hooks";
 import { selectCartLines, selectMoqIssues, selectStockIssues } from "@/store/slices/cartSlice";
-import { submitFailed, submitStarted, submitSucceeded, resetCheckout } from "@/store/slices/checkoutSlice";
-import { placeOrder } from "@/app/actions/checkout";
-import type { PaymentStart } from "@/lib/payments/types";
+import { backToDetails, orderPrepared, resetCheckout } from "@/store/slices/checkoutSlice";
 import { CartLines, useCartRefresh } from "./CartLines";
 import { OrderSummary, useTotals } from "./OrderSummary";
 import { EmptyCart } from "./EmptyCart";
 import { useSiteSettings } from "@/components/common/SiteSettingsContext";
 import { whatsappLink } from "@/lib/site";
 import { formatZAR } from "@/lib/money";
-import { cartToWhatsAppMessage } from "@/lib/whatsapp-order";
+import { newOrderNumber, orderToWhatsAppMessage } from "@/lib/whatsapp-order";
+import { LogoMark } from "@/components/common/Logo";
 
 const DETAILS_KEY = "plp:checkout-details";
-
-/** Auto-submits a hidden form to the payment gateway (PayFast) */
-function GatewayForm({ payment }: { payment: Extract<PaymentStart, { kind: "form" }> }) {
-  const ref = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    ref.current?.submit();
-  }, []);
-  return (
-    <form ref={ref} action={payment.action} method="POST" aria-hidden>
-      {Object.entries(payment.fields).map(([k, v]) => (
-        <input key={k} type="hidden" name={k} value={v} />
-      ))}
-      <noscript>
-        <button type="submit">Continue to payment</button>
-      </noscript>
-    </form>
-  );
-}
 
 export function CheckoutClient() {
   const dispatch = useAppDispatch();
   const lines = useAppSelector(selectCartLines);
-  const hydrated = useAppSelector((s) => s.cart.hydrated);
+  const hydrated = useCartReady();
   const moqIssues = useAppSelector(selectMoqIssues);
   const stockIssues = useAppSelector(selectStockIssues);
   const checkout = useAppSelector((s) => s.checkout);
   const totals = useTotals();
   const settings = useSiteSettings();
-  const [payment, setPayment] = useState<PaymentStart | null>(null);
+  const router = useRouter();
   useCartRefresh(true);
 
   const {
     control,
     register,
     handleSubmit,
-    setError,
     reset,
     formState: { errors },
   } = useForm<CheckoutDetails>({
@@ -108,23 +87,22 @@ export function CheckoutClient() {
     }
   }, [watched]);
 
-  const onSubmit = async (details: CheckoutDetails) => {
-    dispatch(submitStarted());
-    const res = await placeOrder({
+  const onSubmit = (details: CheckoutDetails) => {
+    const orderNumber = checkout.orderNumber ?? newOrderNumber();
+    const message = orderToWhatsAppMessage(
+      orderNumber,
+      lines,
+      { subtotal: totals.subtotal, delivery: totals.delivery },
       details,
-      lines: lines.map((l) => ({ productId: l.productId, variantId: l.variantId, quantity: l.quantity })),
-    });
-    if (!res.ok) {
-      dispatch(submitFailed(res.error));
-      for (const [k, v] of Object.entries(res.fieldErrors ?? {})) {
-        const field = k === "details" ? null : k;
-        if (field && v?.[0]) setError(field as keyof CheckoutDetails, { message: v[0] });
-      }
-      return;
-    }
-    dispatch(submitSucceeded(res.orderNumber));
-    if (res.payment.kind === "redirect") window.location.assign(res.payment.url);
-    else setPayment(res.payment);
+    );
+    dispatch(orderPrepared({ orderNumber, whatsappUrl: whatsappLink(settings.whatsappNumber, message) }));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  /** WhatsApp opens in a new tab; this tab moves on to the thank-you page */
+  const onSent = () => {
+    const n = checkout.orderNumber;
+    setTimeout(() => router.push(`/checkout/success${n ? `?order=${n}` : ""}`), 400);
   };
 
   if (!hydrated) {
@@ -134,20 +112,59 @@ export function CheckoutClient() {
       </Box>
     );
   }
-  if (lines.length === 0 && checkout.step !== "redirecting") return <EmptyCart />;
+  if (lines.length === 0) return <EmptyCart />;
 
-  if (checkout.step === "redirecting") {
+  if (checkout.step === "ready" && checkout.whatsappUrl) {
     return (
-      <Box sx={{ textAlign: "center", py: 10 }}>
-        <CircularProgress />
-        <Typography variant="h4" component="p" sx={{ mt: 3 }}>
-          Taking you to PayFast…
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Order <strong>{checkout.orderNumber}</strong> has been created. Please don&rsquo;t close this page.
-        </Typography>
-        {payment?.kind === "form" && <GatewayForm payment={payment} />}
-      </Box>
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+        <Box
+          sx={{
+            maxWidth: 560,
+            mx: "auto",
+            textAlign: "center",
+            p: { xs: 3, md: 5 },
+            borderRadius: 6,
+            border: 1,
+            borderColor: "border",
+            bgcolor: "background.paper",
+          }}
+        >
+          <LogoMark size={88} animated />
+          <Typography variant="h3" component="h2" sx={{ mt: 2 }}>
+            Almost done!
+          </Typography>
+          <Typography sx={{ mt: 1.5 }}>
+            Your order <strong>{checkout.orderNumber}</strong> ({formatZAR(totals.total)}) is ready. Tap the
+            button to send it to us on WhatsApp.
+          </Typography>
+          <Typography color="text.secondary" sx={{ mt: 1 }}>
+            We&rsquo;ll confirm stock and reply with payment details. Your packs ship once payment is
+            received.
+          </Typography>
+          <Button
+            href={checkout.whatsappUrl}
+            target="_blank"
+            rel="noopener"
+            onClick={onSent}
+            variant="contained"
+            size="large"
+            fullWidth
+            startIcon={<WhatsApp />}
+            sx={{ mt: 3 }}
+          >
+            Send order on WhatsApp
+          </Button>
+          <Button
+            onClick={() => dispatch(backToDetails())}
+            variant="text"
+            color="secondary"
+            startIcon={<ArrowBackRounded />}
+            sx={{ mt: 1 }}
+          >
+            Edit my details
+          </Button>
+        </Box>
+      </motion.div>
     );
   }
 
@@ -290,44 +307,20 @@ export function CheckoutClient() {
               </Box>
             )}
           />
-          {checkout.error && (
-            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-              <Alert severity="error" sx={{ mt: 2, borderRadius: 3 }}>
-                {checkout.error}
-              </Alert>
-            </motion.div>
-          )}
           <Button
             type="submit"
             variant="contained"
             size="large"
             fullWidth
-            startIcon={
-              checkout.submitting ? <CircularProgress size={18} color="inherit" /> : <LockOutlined />
-            }
-            disabled={blocked || checkout.submitting}
+            startIcon={<WhatsApp />}
+            disabled={blocked}
             sx={{ mt: 2 }}
           >
-            {checkout.submitting ? "Creating your order…" : `Pay ${formatZAR(totals.total)} with PayFast`}
+            {`Order ${formatZAR(totals.total)} on WhatsApp`}
           </Button>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: "center" }}>
-            Card, Instant EFT, SnapScan, Zapper, Mobicred and more
+            We&rsquo;ll reply on WhatsApp with payment details. Nothing is charged on this website.
           </Typography>
-          <Button
-            href={whatsappLink(
-              settings.whatsappNumber,
-              cartToWhatsAppMessage(lines, { subtotal: totals.subtotal, delivery: totals.delivery }),
-            )}
-            target="_blank"
-            rel="noopener"
-            variant="text"
-            color="secondary"
-            fullWidth
-            startIcon={<WhatsApp />}
-            sx={{ mt: 1 }}
-          >
-            Or order via WhatsApp instead
-          </Button>
         </Section>
       </Box>
     </Box>

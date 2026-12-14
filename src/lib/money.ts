@@ -6,7 +6,7 @@ export function formatZAR(cents: number): string {
   return `${cents < 0 ? "-" : ""}R${grouped}.${dec}`;
 }
 
-/** PayFast wants amounts as "123.45" */
+/** Amount as "123.45" (used in Product structured data) */
 export function centsToDecimalString(cents: number): string {
   return (cents / 100).toFixed(2);
 }

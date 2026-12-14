@@ -1,36 +1,14 @@
-import "server-only";
-import { cache } from "react";
-import { prisma } from "./prisma";
-import { DEFAULT_SETTINGS, settingsSchema, type SiteSettings } from "./settings-schema";
+import { SITE_SETTINGS } from "@/data/settings";
+import type { SiteSettings } from "./settings-schema";
 
-/** Load settings (DB values merged over defaults). Deduped per request. */
-export const getSettings = cache(async (): Promise<SiteSettings> => {
-  try {
-    const rows = await prisma.setting.findMany();
-    const merged: Record<string, unknown> = { ...DEFAULT_SETTINGS };
-    for (const r of rows) if (r.key in DEFAULT_SETTINGS) merged[r.key] = r.value;
-    const parsed = settingsSchema.safeParse(merged);
-    return parsed.success ? parsed.data : DEFAULT_SETTINGS;
-  } catch (err) {
-    console.error("[settings] falling back to defaults:", err);
-    return DEFAULT_SETTINGS;
-  }
-});
+export type { SiteSettings };
 
-export async function saveSettings(values: SiteSettings): Promise<void> {
-  const data = settingsSchema.parse(values);
-  await prisma.$transaction(
-    Object.entries(data).map(([key, value]) =>
-      prisma.setting.upsert({
-        where: { key },
-        update: { value: value as never },
-        create: { key, value: value as never },
-      }),
-    ),
-  );
+/** Site settings (static, from src/data/settings.ts) */
+export function getSettings(): SiteSettings {
+  return SITE_SETTINGS;
 }
 
-/** Settings that are safe to send to the browser */
+/** Settings used by client components */
 export function publicSettings(s: SiteSettings) {
   return {
     whatsappNumber: s.whatsappNumber,

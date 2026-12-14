@@ -6,47 +6,66 @@ import { AnimatePresence, motion } from "framer-motion";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
-import Alert from "@mui/material/Alert";
 import Typography from "@mui/material/Typography";
-import SendRounded from "@mui/icons-material/SendRounded";
+import WhatsApp from "@mui/icons-material/WhatsApp";
 import { enquirySchema, type EnquiryInput } from "@/lib/validation";
-import { submitEnquiry } from "@/app/actions/contact";
+import { useSiteSettings } from "./SiteSettingsContext";
+import { whatsappLink } from "@/lib/site";
 import { LogoMark } from "./Logo";
 
+function toMessage(v: EnquiryInput): string {
+  return [
+    `Hi Pretty Little Picks! ✦ My name is ${v.name}.`,
+    ...(v.subject ? [`*${v.subject}*`] : []),
+    "",
+    v.message,
+    ...(v.phone ? ["", `My number: ${v.phone}`] : []),
+  ].join("\n");
+}
+
+/** Contact form that opens WhatsApp with the message filled in (no server needed). */
 export function ContactForm() {
-  const [done, setDone] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const { whatsappNumber } = useSiteSettings();
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<EnquiryInput>({
     resolver: zodResolver(enquirySchema),
-    defaultValues: { name: "", email: "", phone: "", subject: "", message: "", website: "" },
+    defaultValues: { name: "", phone: "", subject: "", message: "" },
   });
 
-  const onSubmit = async (values: EnquiryInput) => {
-    setServerError(null);
-    const res = await submitEnquiry(values);
-    if (res.ok) return setDone(true);
-    setServerError(res.error);
-    for (const [k, v] of Object.entries(res.fieldErrors ?? {}))
-      setError(k as keyof EnquiryInput, { message: v[0] });
+  const onSubmit = (values: EnquiryInput) => {
+    const url = whatsappLink(whatsappNumber, toMessage(values));
+    setSentUrl(url);
+    // New tab where allowed; otherwise open WhatsApp in this tab
+    if (!window.open(url, "_blank", "noopener")) window.location.assign(url);
   };
 
   return (
     <AnimatePresence mode="wait">
-      {done ? (
+      {sentUrl ? (
         <motion.div key="done" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
           <Box sx={{ textAlign: "center", py: 6 }}>
             <LogoMark size={96} animated />
             <Typography variant="h4" component="p" sx={{ mt: 2 }}>
-              Thank you! ✦
+              Nearly there! ✦
             </Typography>
             <Typography color="text.secondary" sx={{ mt: 1 }}>
-              We&rsquo;ve received your message and will get back to you soon.
+              WhatsApp has opened with your message. Tap <strong>Send</strong> and we&rsquo;ll get back to you
+              soon.
             </Typography>
+            <Button
+              href={sentUrl}
+              target="_blank"
+              rel="noopener"
+              variant="outlined"
+              startIcon={<WhatsApp />}
+              sx={{ mt: 3 }}
+            >
+              WhatsApp didn&rsquo;t open? Tap here
+            </Button>
           </Box>
         </motion.div>
       ) : (
@@ -60,17 +79,8 @@ export function ContactForm() {
               helperText={errors.name?.message}
               required
             />
-            <TextField
-              label="Email"
-              type="email"
-              autoComplete="email"
-              {...register("email")}
-              error={!!errors.email}
-              helperText={errors.email?.message}
-              required
-            />
             <TextField label="Phone (optional)" type="tel" autoComplete="tel" {...register("phone")} />
-            <TextField label="Subject (optional)" {...register("subject")} />
+            <TextField label="Subject (optional)" sx={{ gridColumn: "1 / -1" }} {...register("subject")} />
             <TextField
               label="Message"
               multiline
@@ -81,30 +91,9 @@ export function ContactForm() {
               required
               sx={{ gridColumn: "1 / -1" }}
             />
-            {/* Honeypot: hidden from people, bots fill it in */}
-            <input
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden
-              style={{ position: "absolute", left: -9999 }}
-              {...register("website")}
-            />
           </Box>
-          {serverError && (
-            <Alert severity="error" sx={{ mt: 2, borderRadius: 3 }}>
-              {serverError}
-            </Alert>
-          )}
-          <Button
-            type="submit"
-            variant="contained"
-            size="large"
-            endIcon={<SendRounded />}
-            disabled={isSubmitting}
-            sx={{ mt: 3 }}
-          >
-            {isSubmitting ? "Sending…" : "Send message"}
+          <Button type="submit" variant="contained" size="large" startIcon={<WhatsApp />} sx={{ mt: 3 }}>
+            Send on WhatsApp
           </Button>
         </motion.form>
       )}

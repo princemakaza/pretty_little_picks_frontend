@@ -8,23 +8,23 @@ import Box from "@mui/material/Box";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Reveal } from "@/components/motion/Reveal";
-import { getPublicProductBySlug, getPublicProducts } from "@/lib/products";
-import { prisma } from "@/lib/prisma";
+import { getProductSeo, getPublicProductBySlug, getPublicProducts } from "@/lib/products";
 import { siteUrl } from "@/lib/site";
 import { centsToDecimalString } from "@/lib/money";
 
-export const dynamic = "force-dynamic";
+// One HTML page per product at build time; unknown slugs show the 404 page.
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return getPublicProducts().map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getPublicProductBySlug(slug);
+  const p = getPublicProductBySlug(slug);
   if (!p) return { title: "Pack not found" };
-  const row = await prisma.product.findUnique({
-    where: { slug },
-    select: { seoTitle: true, seoDescription: true },
-  });
-  const title = row?.seoTitle || p.name;
-  const description = row?.seoDescription || p.shortDescription;
+  const seo = getProductSeo(slug);
+  const title = seo.title || p.name;
+  const description = seo.description || p.shortDescription;
   return {
     title,
     description,
@@ -39,9 +39,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await getPublicProductBySlug(slug);
+  const product = getPublicProductBySlug(slug);
   if (!product) notFound();
-  const others = (await getPublicProducts()).filter((p) => p.id !== product.id).slice(0, 3);
+  const others = getPublicProducts()
+    .filter((p) => p.id !== product.id)
+    .slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",

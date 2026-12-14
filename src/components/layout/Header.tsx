@@ -16,7 +16,7 @@ import CloseRounded from "@mui/icons-material/CloseRounded";
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import { Wordmark } from "@/components/common/Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector, useCartReady } from "@/store/hooks";
 import { selectCartCount } from "@/store/slices/cartSlice";
 import { openCart } from "@/store/slices/uiSlice";
 import { CART_ICON_ID } from "@/components/motion/FlyToCart";
@@ -31,7 +31,7 @@ export const NAV = [
 function CartButton() {
   const dispatch = useAppDispatch();
   const count = useAppSelector(selectCartCount);
-  const hydrated = useAppSelector((s) => s.cart.hydrated);
+  const hydrated = useCartReady();
   const bump = useAppSelector((s) => s.ui.cartBump);
   return (
     <IconButton
@@ -168,7 +168,7 @@ export function Header() {
           </IconButton>
         </Box>
         <List component="nav" aria-label="Mobile">
-          {[{ href: "/", label: "Home" }, ...NAV, { href: "/track", label: "Track my order" }].map((n, i) => (
+          {[{ href: "/", label: "Home" }, ...NAV].map((n, i) => (
             <motion.div
               key={n.href}
               initial={{ opacity: 0, x: 24 }}

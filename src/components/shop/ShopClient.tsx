@@ -31,7 +31,7 @@ export function ShopClient({
   initialProducts: PublicProduct[];
   categories: { name: string; slug: string }[];
 }) {
-  // Server-rendered list first; RTK Query keeps it fresh in the background.
+  // Pre-rendered list first; RTK Query serves the same data (swappable for a live API later).
   const { data } = useGetProductsQuery();
   const products = data ?? initialProducts;
 

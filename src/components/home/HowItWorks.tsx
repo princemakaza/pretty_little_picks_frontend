@@ -23,7 +23,7 @@ const steps = [
   {
     icon: <LocalShippingOutlined />,
     title: "We courier to you",
-    text: "Pay securely online and we courier anywhere in South Africa.",
+    text: "Send your order on WhatsApp, pay, and we courier anywhere in South Africa.",
   },
   {
     icon: <SavingsOutlined />,

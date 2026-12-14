@@ -14,8 +14,6 @@ import { getSettings } from "@/lib/settings";
 import { formatZAR } from "@/lib/money";
 import { whatsappLink } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Become a reseller",
   description:
@@ -23,8 +21,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/resellers" },
 };
 
-export default async function ResellersPage() {
-  const s = await getSettings();
+export default function ResellersPage() {
+  const s = getSettings();
   const faqs = [
     {
       q: "Who can buy from Pretty Little Picks?",
@@ -49,7 +47,7 @@ export default async function ResellersPage() {
     },
     {
       q: "How can I pay?",
-      a: "We use PayFast, South Africa's trusted payment gateway. You can pay by card, Instant EFT, SnapScan, Zapper, Mobicred and more. You can also place your order on WhatsApp and we'll send you payment details.",
+      a: "Add your packs to the cart and check out: your order is sent to us on WhatsApp, and we reply with payment details. Nothing is charged on the website.",
     },
     {
       q: "Can I choose my own selling price?",
@@ -69,8 +67,8 @@ export default async function ResellersPage() {
       q: "Can I track my order?",
       a: (
         <>
-          Yes. Use the <NextLink href="/track">Track my order</NextLink> page with your order number and
-          email.
+          Yes. When your order ships we&rsquo;ll WhatsApp you the courier name and tracking number. You can
+          also message us any time with your order number (it looks like PLP-AB12CD).
         </>
       ),
     },

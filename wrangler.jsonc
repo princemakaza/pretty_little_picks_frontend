@@ -1,21 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Must match the Worker name in the Cloudflare dashboard
+  // Static site: Cloudflare serves the files that `npm run build` writes to ./out.
+  // The name must match the Worker name in the Cloudflare dashboard.
   "name": "pretty-little-picks-website",
-  "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-14",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
+    "directory": "./out",
+    // /shop serves out/shop.html
+    "html_handling": "auto-trailing-slash",
+    // Unknown URLs show our "page not found" design
+    "not_found_handling": "404-page",
   },
-  // next/image optimisation through Cloudflare Images
-  "images": {
-    "binding": "IMAGES",
-  },
-  "observability": {
-    "enabled": true,
-  },
-  // Secrets (DATABASE_URL, AUTH_SECRET, PayFast keys, ...) are set in the
-  // dashboard or with `npx wrangler secret put NAME`, never in this file.
 }

@@ -9,14 +9,13 @@ import Tooltip from "@mui/material/Tooltip";
 import AddShoppingCartRounded from "@mui/icons-material/AddShoppingCartRounded";
 import WhatsApp from "@mui/icons-material/WhatsApp";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
-import LockOutlined from "@mui/icons-material/LockOutlined";
 import { Gallery, type GalleryImage } from "./Gallery";
 import { QtyStepper } from "@/components/common/QtyStepper";
 import { StatusChip } from "@/components/common/StatusChip";
 import { InsideIcon } from "@/components/common/InsideIcon";
 import { useAddToCart } from "@/components/shop/useAddToCart";
 import { useSiteSettings } from "@/components/common/SiteSettingsContext";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector, useCartReady } from "@/store/hooks";
 import { openCart } from "@/store/slices/uiSlice";
 import { formatZAR } from "@/lib/money";
 import { isPurchasable } from "@/lib/pricing";
@@ -34,9 +33,11 @@ export function ProductDetail({ product }: { product: PublicProduct }) {
   const variant = product.variants.find((v) => v.id === variantId) ?? null;
 
   // Packs of this product already in the cart count towards the MOQ
-  const inCart = useAppSelector((s) =>
+  const cartReady = useCartReady();
+  const inCartStored = useAppSelector((s) =>
     s.cart.lines.filter((l) => l.productId === product.id).reduce((n, l) => n + l.quantity, 0),
   );
+  const inCart = cartReady ? inCartStored : 0;
   const minQty = Math.max(1, product.moq - inCart);
   const available = variant ? variant.stock : product.stock;
   const [qty, setQty] = useState(product.moq);
@@ -301,8 +302,7 @@ export function ProductDetail({ product }: { product: PublicProduct }) {
             {settings.deliveryEstimate}
           </Typography>
           <Typography variant="body2" sx={{ display: "flex", gap: 1, alignItems: "center", fontWeight: 700 }}>
-            <LockOutlined fontSize="small" color="secondary" /> Secure payment with PayFast: card, Instant
-            EFT, SnapScan and more
+            <WhatsApp fontSize="small" color="secondary" /> Order on WhatsApp: we reply with payment details
           </Typography>
         </Box>
       </Box>

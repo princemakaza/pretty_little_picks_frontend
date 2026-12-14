@@ -132,7 +132,7 @@ export function Hero({ pressBadge }: { pressBadge?: React.ReactNode }) {
               spacing={3}
               sx={{ mt: 4, color: "text.secondary", flexWrap: "wrap", rowGap: 1 }}
             >
-              {["From R30 a pack", "Courier anywhere in SA", "Pay securely with PayFast"].map((t) => (
+              {["From R30 a pack", "Courier anywhere in SA", "Order easily on WhatsApp"].map((t) => (
                 <Typography
                   key={t}
                   variant="body2"

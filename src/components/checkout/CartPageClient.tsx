@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import WhatsApp from "@mui/icons-material/WhatsApp";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector, useCartReady } from "@/store/hooks";
 import { clearCart, selectCartLines, selectMoqIssues, selectStockIssues } from "@/store/slices/cartSlice";
 import { CartLines, useCartRefresh } from "./CartLines";
 import { OrderSummary, useTotals } from "./OrderSummary";
@@ -16,7 +16,7 @@ import { cartToWhatsAppMessage } from "@/lib/whatsapp-order";
 export function CartPageClient() {
   const dispatch = useAppDispatch();
   const lines = useAppSelector(selectCartLines);
-  const hydrated = useAppSelector((s) => s.cart.hydrated);
+  const hydrated = useCartReady();
   const moqIssues = useAppSelector(selectMoqIssues);
   const stockIssues = useAppSelector(selectStockIssues);
   const blocked = moqIssues.length > 0 || stockIssues.length > 0;

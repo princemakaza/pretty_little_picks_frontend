@@ -21,7 +21,6 @@ const cols = [
     links: [
       { href: "/shop", label: "All packs" },
       { href: "/cart", label: "Cart" },
-      { href: "/track", label: "Track my order" },
     ],
   },
   {

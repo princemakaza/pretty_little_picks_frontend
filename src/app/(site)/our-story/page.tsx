@@ -11,8 +11,6 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { founderLabel } from "@/components/home/FounderTeaser";
 import { getSettings } from "@/lib/settings";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Our story",
   description:
@@ -20,8 +18,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/our-story" },
 };
 
-export default async function OurStoryPage() {
-  const s = await getSettings();
+export default function OurStoryPage() {
+  const s = getSettings();
   const name = founderLabel(s);
   const displayName = name === "our young founder" ? "Our young founder" : name;
 

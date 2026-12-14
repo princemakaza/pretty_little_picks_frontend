@@ -22,7 +22,7 @@ import { useGetProductsQuery } from "@/store/api";
 import { minLineQuantity, isPurchasable } from "@/lib/pricing";
 import { formatZAR } from "@/lib/money";
 
-/** Pulls fresh prices / stock from the API and applies them to cart lines */
+/** Applies current prices / stock to cart lines (e.g. after a price change or a colourway selling out) */
 export function useCartRefresh(enabled = true) {
   const dispatch = useAppDispatch();
   const lines = useAppSelector(selectCartLines);

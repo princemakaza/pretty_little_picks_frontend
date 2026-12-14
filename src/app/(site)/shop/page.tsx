@@ -6,8 +6,6 @@ import { ShopClient } from "@/components/shop/ShopClient";
 import { ProductGridSkeleton } from "@/components/shop/ProductGridSkeleton";
 import { getCategories, getPublicProducts } from "@/lib/products";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Shop pamper packs",
   description:
@@ -15,8 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shop" },
 };
 
-export default async function ShopPage() {
-  const [products, categories] = await Promise.all([getPublicProducts(), getCategories()]);
+export default function ShopPage() {
+  const products = getPublicProducts();
+  const categories = getCategories();
   return (
     <>
       <PageHeader

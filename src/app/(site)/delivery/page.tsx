@@ -3,11 +3,10 @@ import { LegalPage } from "@/components/common/LegalPage";
 import { getSettings } from "@/lib/settings";
 import { formatZAR } from "@/lib/money";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Delivery information", alternates: { canonical: "/delivery" } };
 
-export default async function DeliveryPage() {
-  const s = await getSettings();
+export default function DeliveryPage() {
+  const s = getSettings();
   return (
     <LegalPage
       title="Delivery information"
@@ -31,7 +30,7 @@ export default async function DeliveryPage() {
           h: "How long it takes",
           p: [
             `Orders are packed after payment is received and are usually delivered ${s.deliveryEstimate}. Remote areas may take a little longer.`,
-            "You'll receive an email with the courier name and tracking number when your order ships, and you can check progress any time on the Track my order page.",
+            "When your order ships we'll WhatsApp you the courier name and tracking number.",
           ],
         },
       ]}

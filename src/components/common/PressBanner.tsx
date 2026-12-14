@@ -4,9 +4,10 @@ import Typography from "@mui/material/Typography";
 import LiveTvRounded from "@mui/icons-material/LiveTvRounded";
 import { pressLabel, type SiteSettings } from "@/lib/settings-schema";
 import { Sparkle } from "./Decor";
+import { PressSwitch } from "./PressSwitch";
 import { Reveal } from "@/components/motion/Reveal";
 
-/** "Watch on 17 Dec" before the air date; "As seen on" after. Text/date editable in admin. */
+/** "Watch on 17 Dec" before the air date; "As seen on" after. Text/date in src/data/settings.ts. */
 export function PressBadge({ settings, size = "md" }: { settings: SiteSettings; size?: "sm" | "md" }) {
   const p = pressLabel(settings.pressDate);
   return (
@@ -28,7 +29,12 @@ export function PressBadge({ settings, size = "md" }: { settings: SiteSettings; 
     >
       <LiveTvRounded sx={{ fontSize: size === "sm" ? 16 : 20, color: "primary.main" }} aria-hidden />
       <span>
-        {p.label}{" "}
+        <PressSwitch
+          dateIso={settings.pressDate}
+          builtBefore={p.before}
+          before={`Watch on ${p.dateText}`}
+          after="As seen on"
+        />{" "}
         <Box component="span" sx={{ color: "secondary.main" }}>
           {settings.pressShow}, {settings.pressChannel}
         </Box>
@@ -85,7 +91,12 @@ export function PressBanner({ settings }: { settings: SiteSettings }) {
               <Typography
                 sx={{ fontSize: 12, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase" }}
               >
-                {p.before ? "Airs" : "Aired"}
+                <PressSwitch
+                  dateIso={settings.pressDate}
+                  builtBefore={p.before}
+                  before="Airs"
+                  after="Aired"
+                />
               </Typography>
               <Typography
                 sx={{
@@ -111,11 +122,22 @@ export function PressBanner({ settings }: { settings: SiteSettings }) {
                 alignItems: "center",
               }}
             >
-              <Sparkle size={12} color="#fff" /> {p.before ? "Watch on" : "As featured on"}{" "}
+              <Sparkle size={12} color="#fff" />{" "}
+              <PressSwitch
+                dateIso={settings.pressDate}
+                builtBefore={p.before}
+                before="Watch on"
+                after="As featured on"
+              />{" "}
               {settings.pressShow}, {settings.pressChannel}
             </Typography>
             <Typography variant="h3" component="h2" sx={{ color: "#fff", mt: 1, fontStyle: "italic" }}>
-              {p.before ? `Catch us on TV on ${p.dateText}!` : `As seen on ${settings.pressShow}`}
+              <PressSwitch
+                dateIso={settings.pressDate}
+                builtBefore={p.before}
+                before={`Catch us on TV on ${p.dateText}!`}
+                after={`As seen on ${settings.pressShow}`}
+              />
             </Typography>
             <Typography sx={{ mt: 1, opacity: 0.95, maxWidth: 640 }}>{settings.pressBlurb}</Typography>
           </Box>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { LogoMark } from "@/components/common/Logo";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -55,5 +56,18 @@ export function SuccessCelebration() {
     >
       <LogoMark size={120} animated />
     </motion.div>
+  );
+}
+
+/** "Your order PLP-XXXXXX" from the ?order= query string */
+export function SentOrderNumber() {
+  const n = useSearchParams().get("order");
+  const valid = n && /^PLP-[A-Z0-9]{6}$/.test(n);
+  return valid ? (
+    <>
+      Your order <strong>{n}</strong>
+    </>
+  ) : (
+    <>Your order</>
   );
 }

@@ -9,9 +9,9 @@ export default function CheckoutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Secure checkout"
+        eyebrow="Checkout"
         title="Almost there!"
-        intro="Tell us where to courier your packs, then pay securely with PayFast."
+        intro="Tell us where to courier your packs, then send your order to us on WhatsApp. We’ll reply with payment details."
       />
       <Container maxWidth="lg">
         <CheckoutClient />

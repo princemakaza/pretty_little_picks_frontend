@@ -19,8 +19,8 @@ export default function PrivacyPage() {
           h: "What we collect",
           p: [
             "When you order: your name, business name (optional), phone number, email address and delivery address.",
-            "When you contact us: your name, email, optional phone number and your message.",
-            "We do not collect or store card details. Payments are handled by PayFast.",
+            "When you contact us: your name, optional phone number and your message.",
+            "Orders and messages are sent to us on WhatsApp. This website does not store your details on a server and never handles card details. Your cart and checkout details are saved only in your own browser, so you don't have to type them again.",
           ],
         },
         {
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         {
           h: "Who we share it with",
           p: [
-            "Only with service providers who help us run the shop: PayFast (payments), our courier (delivery), our email provider and our hosting/database providers. Each is required to protect your information.",
+            "Only with service providers who help us run the shop: WhatsApp (messages), our bank (payments) and our courier (delivery). Each is required to protect your information.",
           ],
         },
         {

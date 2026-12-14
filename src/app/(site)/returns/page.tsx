@@ -23,9 +23,7 @@ export default function ReturnsPage() {
         },
         {
           h: "Refunds",
-          p: [
-            "Approved refunds are paid back to the original payment method via PayFast, usually within 7 working days.",
-          ],
+          p: ["Approved refunds are paid back by EFT to your bank account, usually within 7 working days."],
         },
       ]}
     />

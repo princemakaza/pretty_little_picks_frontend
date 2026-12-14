@@ -1,26 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { LinkButton } from "@/components/common/Links";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
-import { SuccessCelebration } from "@/components/checkout/SuccessCelebration";
-import { prisma } from "@/lib/prisma";
-import { ORDER_STATUS_LABEL } from "@/lib/types";
-import { formatZAR } from "@/lib/money";
+import { SuccessCelebration, SentOrderNumber } from "@/components/checkout/SuccessCelebration";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Thank you!", robots: { index: false } };
 
-export default async function SuccessPage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
-  const { order: number } = await searchParams;
-  const order =
-    number && /^PLP-[A-Z0-9]{6}$/.test(number)
-      ? await prisma.order.findUnique({
-          where: { number },
-          select: { number: true, status: true, totalCents: true },
-        })
-      : null;
-
+export default function SuccessPage() {
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 8, md: 12 }, textAlign: "center" }}>
       <SuccessCelebration />
@@ -30,30 +18,22 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
           ✦
         </Box>
       </Typography>
-      {order ? (
-        <>
-          <Typography sx={{ mt: 2, fontSize: 18 }}>
-            Your order <strong>{order.number}</strong> ({formatZAR(order.totalCents)}) has been received.
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            {order.status === "PENDING_PAYMENT"
-              ? "We're just waiting for PayFast to confirm your payment. You'll get a confirmation email shortly."
-              : `Status: ${ORDER_STATUS_LABEL[order.status]}. A confirmation email is on its way.`}
-          </Typography>
-        </>
-      ) : (
-        <Typography color="text.secondary" sx={{ mt: 2 }}>
-          Your payment is being processed. You&rsquo;ll receive a confirmation email shortly.
-        </Typography>
-      )}
+      <Typography sx={{ mt: 2, fontSize: 18 }}>
+        <Suspense fallback="Your order">
+          <SentOrderNumber />
+        </Suspense>{" "}
+        is on its way to us on WhatsApp.
+      </Typography>
+      <Typography color="text.secondary" sx={{ mt: 1 }}>
+        Make sure you tapped <strong>Send</strong> in WhatsApp. We&rsquo;ll confirm stock and reply with
+        payment details, then courier your packs once payment is received.
+      </Typography>
       <Box sx={{ display: "flex", gap: 1.5, justifyContent: "center", mt: 4, flexWrap: "wrap" }}>
-        {order && (
-          <LinkButton href={`/track?number=${order.number}`} variant="contained" size="large">
-            Track my order
-          </LinkButton>
-        )}
-        <LinkButton href="/shop" variant="outlined" size="large">
+        <LinkButton href="/shop" variant="contained" size="large">
           Keep shopping
+        </LinkButton>
+        <LinkButton href="/" variant="outlined" size="large">
+          Back home
         </LinkButton>
       </Box>
     </Container>
