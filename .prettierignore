@@ -1,0 +1,10 @@
+.next
+node_modules
+src/generated
+_source_assets
+public
+prisma/migrations
+playwright-report
+test-results
+.github
+AGENTS.md

@@ -1,0 +1,33 @@
+node_modules
+.next
+out
+build
+.env
+.env*.local
+src/generated
+public/uploads
+*.tsbuildinfo
+next-env.d.ts
+playwright-report
+test-results
+.DS_Store
+
+# Raw source photos (processed copies live in public/)
+_source_assets/
+.github/modernize/
+
+# --- Claude Code / agent tooling ---
+.claude/
+!.claude/skills/
+!.claude/skills/**
+CLAUDE.md
+.claude.json
+.claude.local.json
+.aider*
+.cursor/
+.continue/
+
+# --- Always keep READMEs, wherever they live ---
+!**/README.md
+!**/README
+!**/readme.md
