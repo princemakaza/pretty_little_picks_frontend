@@ -89,15 +89,15 @@ The site runs on **Cloudflare Workers** through the [OpenNext adapter](https://o
    ```
 2. **Create the Worker:** Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → pick this GitHub repo.
    - Project / Worker name: `pretty-little-picks-website` (must match `name` in `wrangler.jsonc`)
-   - Build command: `npx opennextjs-cloudflare build`
-   - Deploy command: `npx opennextjs-cloudflare deploy`
+   - Build command: `npm run build` (runs the OpenNext build, which runs `next build` inside it)
+   - Deploy command: `npx wrangler deploy`
 3. **Variables** (Worker → Settings):
    - **Build variables:** `NEXT_PUBLIC_SITE_URL` (it's baked into the build).
    - **Variables and Secrets (runtime):** everything else from section 2: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_TRUST_HOST=true`, `NEXT_PUBLIC_SITE_URL` again, PayFast keys, Cloudinary keys, Resend key, `OWNER_EMAIL`. Store keys and passwords as **Secret**.
 4. **Image uploads need Cloudinary** on Cloudflare (Workers have no disk). Without the Cloudinary keys the admin upload shows an error.
 5. Push to `main`: Cloudflare builds and deploys automatically. Then check `/sitemap.xml`, `/robots.txt` and do a sandbox payment end to end.
 
-From your machine instead: `npx wrangler login`, then `npm run cf:deploy`. To test the Worker build locally: `npm run cf:preview` (put runtime variables in `.dev.vars`).
+From your machine instead: `npx wrangler login`, then `npm run cf:deploy`. To test the Worker build locally: `npm run cf:preview` (put runtime variables in `.dev.vars`). `npm run build:next` is the plain Next.js build, for `npm start`.
 
 **Plan:** use the **Workers Paid** plan ($5/month). The free plan's 3 MB size limit and 10 ms CPU limit are too small for this app (admin login alone runs bcrypt).
 
