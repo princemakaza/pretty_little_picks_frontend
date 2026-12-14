@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare dashboard
+  "name": "pretty-little-picks-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // next/image optimisation through Cloudflare Images
+  "images": {
+    "binding": "IMAGES",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  // Secrets (DATABASE_URL, AUTH_SECRET, PayFast keys, ...) are set in the
+  // dashboard or with `npx wrangler secret put NAME`, never in this file.
+}

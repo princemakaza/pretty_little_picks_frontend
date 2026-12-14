@@ -13,7 +13,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { getSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/site";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact us",

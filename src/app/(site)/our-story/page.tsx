@@ -11,7 +11,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { founderLabel } from "@/components/home/FounderTeaser";
 import { getSettings } from "@/lib/settings";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Our story",

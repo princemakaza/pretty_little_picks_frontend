@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  // Defence in depth: the proxy already blocks non-admins
+  // Every admin page sits under this layout, so this check protects them all
   const session = await auth();
   if (session?.user?.role !== "ADMIN") redirect("/admin/login");
   const [pendingOrders, unreadEnquiries] = await Promise.all([

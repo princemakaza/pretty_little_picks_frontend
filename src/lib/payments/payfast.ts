@@ -38,15 +38,31 @@ export function pfHost(sandbox: boolean): string {
   return sandbox ? "https://sandbox.payfast.co.za" : "https://www.payfast.co.za";
 }
 
+/** IPv4 addresses for a host: node:dns, falling back to DNS-over-HTTPS (e.g. on Cloudflare Workers). */
+async function resolveA(host: string): Promise<string[]> {
+  try {
+    return await dns.resolve4(host);
+  } catch {
+    try {
+      const res = await fetch(
+        `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=A`,
+        {
+          headers: { accept: "application/dns-json" },
+        },
+      );
+      const json = (await res.json()) as { Answer?: { type: number; data: string }[] };
+      return (json.Answer ?? []).filter((a) => a.type === 1).map((a) => a.data);
+    } catch {
+      return []; // ignore DNS failure for one host
+    }
+  }
+}
+
 async function validIps(): Promise<Set<string>> {
   const ips = new Set<string>();
   await Promise.all(
     VALID_HOSTS.map(async (h) => {
-      try {
-        for (const ip of await dns.resolve4(h)) ips.add(ip);
-      } catch {
-        /* ignore DNS failure for one host */
-      }
+      for (const ip of await resolveA(h)) ips.add(ip);
     }),
   );
   return ips;

@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Box from "@mui/material/Box";
+import { auth } from "@/auth";
 import { LoginForm } from "@/components/admin/LoginForm";
 
 export const metadata: Metadata = { title: "Admin login", robots: { index: false, follow: false } };
 
-export default function LoginPage() {
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage() {
+  const session = await auth();
+  if (session?.user?.role === "ADMIN") redirect("/admin");
   return (
     <Box
       sx={{

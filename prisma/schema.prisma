@@ -1,9 +1,18 @@
 // Pretty Little Picks data model
 // Money is stored in cents (integers) to avoid floating point errors.
 
+// App client: "workerd" runtime so it runs on Cloudflare Workers.
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  runtime  = "workerd"
+}
+
+// Plain Node client for scripts run with tsx (prisma/seed.ts).
+generator node {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-node"
+  runtime  = "nodejs"
 }
 
 datasource db {

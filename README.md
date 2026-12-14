@@ -21,7 +21,7 @@ Online shop + admin portal for Pretty Little Picks, a South African business tha
 
 ## 1. Run it locally
 
-Requirements: **Node 22+** and **Docker** (for a local Postgres), or any Postgres URL (Neon / Supabase).
+Requirements: **Node 22.19+** (24 recommended) and **Docker** (for a local Postgres), or any Postgres URL (Neon / Supabase).
 
 ```bash
 npm install                     # also generates the Prisma client
@@ -54,12 +54,12 @@ All are listed in [`.env.example`](.env.example).
 | `NEXT_PUBLIC_SITE_URL`                                                                      | ✓              | Public URL, no trailing slash. Used for PayFast return/notify URLs, sitemap, OG tags |
 | `DATABASE_URL`                                                                              | ✓              | Postgres connection string                                                           |
 | `AUTH_SECRET`                                                                               | ✓              | `openssl rand -base64 32`                                                            |
-| `AUTH_TRUST_HOST`                                                                           | ✓ on Vercel    | `true`                                                                               |
+| `AUTH_TRUST_HOST`                                                                           | ✓ when hosted  | `true`                                                                               |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`                                               | for seeding    | The parent/guardian admin account (password ≥ 10 chars)                              |
 | `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`, `PAYFAST_PASSPHRASE`                         | ✓              | Defaults in `.env.example` are PayFast's public **sandbox** credentials              |
 | `PAYFAST_SANDBOX`                                                                           | ✓              | `true` until you go live                                                             |
 | `PAYFAST_SKIP_IP_CHECK`                                                                     |                | Only for local ITN testing through a tunnel. Never `true` in production              |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | ✓ on Vercel    | Without them uploads go to `/public/uploads` (local only)                            |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | ✓ when hosted  | Without them uploads go to `/public/uploads` (local only)                            |
 | `RESEND_API_KEY`, `EMAIL_FROM`                                                              | for real email | Without a key, emails are printed to the server log                                  |
 | `OWNER_EMAIL`                                                                               | recommended    | Business inbox for new-order and enquiry notifications                               |
 
@@ -78,17 +78,30 @@ Secrets are only read on the server; nothing from PayFast, Cloudinary, Resend or
 
 **Going live:** put your live merchant ID/key/passphrase in the env, set `PAYFAST_SANDBOX=false`, then switch **Admin → Settings → Payments** to _Live_. (The admin switch can only force sandbox _on_; live keys never live in the database.)
 
-## 4. Deploying to Vercel
+## 4. Deploying to Cloudflare Workers
 
-1. Create a Postgres database on **Neon** or **Supabase** and copy its connection string (use the pooled URL on Neon).
-2. Push this folder to GitHub and import it in Vercel (framework: Next.js; build command `npm run build` is already set).
-3. Add every variable from section 2 in **Vercel → Settings → Environment Variables**, with `NEXT_PUBLIC_SITE_URL` = your domain and Cloudinary keys filled in.
-4. Run migrations + seed once against the production DB from your machine:
+The site runs on **Cloudflare Workers** through the [OpenNext adapter](https://opennext.js.org/cloudflare) (`wrangler.jsonc`, `open-next.config.ts`). Use **Workers**, not Cloudflare Pages: Pages can't run the server parts (checkout, admin, PayFast ITN).
+
+1. **Database:** create a Postgres database on **Neon** or **Supabase** and copy its connection string. Run the migrations and seed once from your machine:
    ```bash
    DATABASE_URL="postgres://…prod…" npx prisma migrate deploy
    DATABASE_URL="postgres://…prod…" ADMIN_EMAIL=… ADMIN_PASSWORD=… npm run db:seed
    ```
-5. Redeploy. Check `/sitemap.xml`, `/robots.txt` and do a sandbox payment end to end.
+2. **Create the Worker:** Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → pick this GitHub repo.
+   - Project / Worker name: `pretty-little-picks-website` (must match `name` in `wrangler.jsonc`)
+   - Build command: `npx opennextjs-cloudflare build`
+   - Deploy command: `npx opennextjs-cloudflare deploy`
+3. **Variables** (Worker → Settings):
+   - **Build variables:** `NEXT_PUBLIC_SITE_URL` (it's baked into the build).
+   - **Variables and Secrets (runtime):** everything else from section 2: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_TRUST_HOST=true`, `NEXT_PUBLIC_SITE_URL` again, PayFast keys, Cloudinary keys, Resend key, `OWNER_EMAIL`. Store keys and passwords as **Secret**.
+4. **Image uploads need Cloudinary** on Cloudflare (Workers have no disk). Without the Cloudinary keys the admin upload shows an error.
+5. Push to `main`: Cloudflare builds and deploys automatically. Then check `/sitemap.xml`, `/robots.txt` and do a sandbox payment end to end.
+
+From your machine instead: `npx wrangler login`, then `npm run cf:deploy`. To test the Worker build locally: `npm run cf:preview` (put runtime variables in `.dev.vars`).
+
+**Plan:** use the **Workers Paid** plan ($5/month). The free plan's 3 MB size limit and 10 ms CPU limit are too small for this app (admin login alone runs bcrypt).
+
+**Database tips:** pages read from Postgres on every request. A database close to South Africa / Europe keeps it fast. For more speed, put [Cloudflare Hyperdrive](https://developers.cloudflare.com/hyperdrive/) in front of Postgres and use its connection string as `DATABASE_URL`.
 
 ## 5. How the owner uses the admin (phone-friendly)
 

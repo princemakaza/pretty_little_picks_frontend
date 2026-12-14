@@ -22,6 +22,8 @@ export default defineConfig([
     "next-env.d.ts",
     "src/generated/**",
     "_source_assets/**",
+    ".open-next/**",
+    ".wrangler/**",
     "playwright-report/**",
     "test-results/**",
     ".github/**",

@@ -13,19 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { siteUrl } from "@/lib/site";
 import { centsToDecimalString } from "@/lib/money";
 
-export const revalidate = 60;
-
-export async function generateStaticParams() {
-  try {
-    const rows = await prisma.product.findMany({
-      where: { status: { not: "HIDDEN" } },
-      select: { slug: true },
-    });
-    return rows.map((r) => ({ slug: r.slug }));
-  } catch {
-    return [];
-  }
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

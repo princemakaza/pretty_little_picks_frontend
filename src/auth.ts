@@ -8,7 +8,8 @@ import { loginSchema } from "@/lib/validation";
 import { rateLimit, resetRateLimit } from "@/lib/ratelimit";
 
 // Real hash of a random string, compared when the email is unknown so timing stays similar.
-const DUMMY_HASH = bcrypt.hashSync(Math.random().toString(36), 10);
+// Precomputed so the server does no bcrypt work at start-up (matters on Cloudflare Workers).
+const DUMMY_HASH = "$2b$10$ycmYzIgTVvHngBTOZ0Nf8uXtllQFb.JfSsJDMzh91rRpbCwMC/Pz2";
 
 class RateLimited extends CredentialsSignin {
   code = "rate_limited";

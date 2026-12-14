@@ -13,7 +13,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { getSettings } from "@/lib/settings";
 import { getPublicProducts } from "@/lib/products";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [settings, products] = await Promise.all([getSettings(), getPublicProducts()]);

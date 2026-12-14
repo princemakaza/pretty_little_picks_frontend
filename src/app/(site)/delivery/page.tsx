@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/common/LegalPage";
 import { getSettings } from "@/lib/settings";
 import { formatZAR } from "@/lib/money";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Delivery information", alternates: { canonical: "/delivery" } };
 
 export default async function DeliveryPage() {

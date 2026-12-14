@@ -6,7 +6,7 @@ import { ShopClient } from "@/components/shop/ShopClient";
 import { ProductGridSkeleton } from "@/components/shop/ProductGridSkeleton";
 import { getCategories, getPublicProducts } from "@/lib/products";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shop pamper packs",

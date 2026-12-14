@@ -9,6 +9,10 @@ import { FlyToCartProvider } from "@/components/motion/FlyToCart";
 import { SiteSettingsProvider } from "@/components/common/SiteSettingsContext";
 import { getSettings, publicSettings } from "@/lib/settings";
 
+// Pages read products/settings from the database on each request, so the
+// build needs no database and admin edits show up immediately.
+export const dynamic = "force-dynamic";
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
   return (
