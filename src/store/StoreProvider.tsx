@@ -7,11 +7,12 @@ import { makeStore, readPersisted, type AppStore } from "./store";
 import { hydrateCart } from "./slices/cartSlice";
 import { hydrateUi } from "./slices/uiSlice";
 import { useAppSelector } from "./hooks";
+import { API_URL } from "@/lib/site";
 
 /** Keeps MUI's colour scheme and the Redux `ui.theme` in sync */
 function ThemeSync() {
   const theme = useAppSelector((s) => s.ui.theme);
-  const hydrated = useAppSelector((s) => s.cart.hydrated);
+  const hydrated = useAppSelector((s) => s.ui.hydrated);
   const { setMode } = useColorScheme();
   useEffect(() => {
     if (hydrated) setMode(theme);
@@ -26,7 +27,8 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     const persisted = readPersisted();
     store.dispatch(hydrateUi({ theme: persisted.theme }));
-    store.dispatch(hydrateCart(persisted.cart));
+    // With a backend the cart belongs to the account: see CartSync
+    if (!API_URL) store.dispatch(hydrateCart(persisted.cart));
     return setupListeners(store.dispatch);
   }, [store]);
 

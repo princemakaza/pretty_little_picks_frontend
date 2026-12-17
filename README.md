@@ -101,7 +101,10 @@ scripts/          build-assets.mjs (logo, icons, photo compression)
 
 ## 6. Notes
 
-- **When the backend arrives:** [`src/store/api.ts`](src/store/api.ts) is the single place that loads products in the browser. Point it at the new API, and swap the WhatsApp step in [`CheckoutClient.tsx`](src/components/checkout/CheckoutClient.tsx) for the backend's checkout.
+- **Backend:** set `NEXT_PUBLIC_API_URL` (no trailing slash) to connect the site to the backend. The shop list, cart and checkout then use its prices and stock, and each order is saved before WhatsApp opens. Without it, or if the backend is down, the site works on its own from `src/data`. For local work put it in `.env.development.local`, so a local address never ends up in a deployed build.
+- **Cart:** with a backend, people must sign in to fill a cart, and it is saved to their account. Without one, the cart stays in the browser and nobody signs in. `npm run test:e2e` covers the version without a backend.
+- **Accounts and admin** (only with a backend): `/login`, `/register`, `/account` and `/admin`. Sign-in uses Firebase Authentication. For Google sign-in, add the site's address in the Firebase console under **Authentication > Settings > Authorized domains**.
+- **Products added on the admin page** open at `/product?pack=<slug>`. Search engines only see the products in `src/data/products.ts`, so add a product there too if it should be found on Google.
 - **Prices in the cart are refreshed** from the product list on the cart and checkout pages, so a price or stock change after a shopper added packs is picked up.
 - **Colour contrast:** a few logo colours fail WCAG AA as text on white, so text uses slightly deeper shades (e.g. Candy Pink `#EC6A9C` → `#C93A76` for buttons and prices). `tests/unit/contrast.test.ts` checks every pair the UI uses. The logo colours are kept for decoration.
 - **Third-party brands** that appear on some items in the product photos are not used anywhere in the site's own design.

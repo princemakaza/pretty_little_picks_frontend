@@ -5,8 +5,8 @@ import Container from "@mui/material/Container";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
-import { ProductDetail } from "@/components/product/ProductDetail";
-import { ProductCard } from "@/components/shop/ProductCard";
+import { LiveProduct } from "@/components/product/LiveProduct";
+import { LiveProductCards } from "@/components/shop/LiveProductCards";
 import { Reveal } from "@/components/motion/Reveal";
 import { getProductSeo, getPublicProductBySlug, getPublicProducts } from "@/lib/products";
 import { siteUrl } from "@/lib/site";
@@ -41,9 +41,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const product = getPublicProductBySlug(slug);
   if (!product) notFound();
-  const others = getPublicProducts()
-    .filter((p) => p.id !== product.id)
-    .slice(0, 3);
+  const products = getPublicProducts();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -87,9 +85,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           {product.name}
         </Typography>
       </Breadcrumbs>
-      <ProductDetail product={product} />
+      <LiveProduct product={product} />
 
-      {others.length > 0 && (
+      {products.length > 1 && (
         <Box component="section" sx={{ mt: { xs: 10, md: 14 } }} aria-labelledby="more-title">
           <Reveal>
             <Typography id="more-title" variant="h2" sx={{ mb: 4 }}>
@@ -103,9 +101,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
             }}
           >
-            {others.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            <LiveProductCards initialProducts={products} excludeId={product.id} />
           </Box>
         </Box>
       )}

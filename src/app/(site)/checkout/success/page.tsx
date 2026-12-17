@@ -4,7 +4,7 @@ import { LinkButton } from "@/components/common/Links";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
-import { SuccessCelebration, SentOrderNumber } from "@/components/checkout/SuccessCelebration";
+import { SuccessCelebration, SuccessMessage } from "@/components/checkout/SuccessCelebration";
 
 export const metadata: Metadata = { title: "Thank you!", robots: { index: false } };
 
@@ -18,16 +18,9 @@ export default function SuccessPage() {
           ✦
         </Box>
       </Typography>
-      <Typography sx={{ mt: 2, fontSize: 18 }}>
-        <Suspense fallback="Your order">
-          <SentOrderNumber />
-        </Suspense>{" "}
-        is on its way to us on WhatsApp.
-      </Typography>
-      <Typography color="text.secondary" sx={{ mt: 1 }}>
-        Make sure you tapped <strong>Send</strong> in WhatsApp. We&rsquo;ll confirm stock and reply with
-        payment details, then courier your packs once payment is received.
-      </Typography>
+      <Suspense fallback={<Typography sx={{ mt: 2, fontSize: 18 }}>Thank you for your order.</Typography>}>
+        <SuccessMessage />
+      </Suspense>
       <Box sx={{ display: "flex", gap: 1.5, justifyContent: "center", mt: 4, flexWrap: "wrap" }}>
         <LinkButton href="/shop" variant="contained" size="large">
           Keep shopping

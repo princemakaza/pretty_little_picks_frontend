@@ -1,3 +1,4 @@
+import { API_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import Container from "@mui/material/Container";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -11,7 +12,11 @@ export default function CheckoutPage() {
       <PageHeader
         eyebrow="Checkout"
         title="Almost there!"
-        intro="Tell us where to courier your packs, then send your order to us on WhatsApp. We’ll reply with payment details."
+        intro={
+          API_URL
+            ? "Tell us where to courier your packs, then pay securely online or send your order to us on WhatsApp."
+            : "Tell us where to courier your packs, then send your order to us on WhatsApp. We’ll reply with payment details."
+        }
       />
       <Container maxWidth="lg">
         <CheckoutClient />

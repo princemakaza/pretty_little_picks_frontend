@@ -10,6 +10,7 @@ import Button from "@mui/material/Button";
 import AddShoppingCartRounded from "@mui/icons-material/AddShoppingCartRounded";
 import { StatusChip } from "@/components/common/StatusChip";
 import { formatZAR } from "@/lib/money";
+import { productHref } from "@/lib/products";
 import { isPurchasable } from "@/lib/pricing";
 import type { PublicProduct } from "@/lib/types";
 import { useAddToCart } from "./useAddToCart";
@@ -134,7 +135,7 @@ export function ProductCard({ product, priority = false }: { product: PublicProd
         <Box sx={{ px: 2.5, pb: 2.5, pt: 0.5, display: "flex", flexDirection: "column", flex: 1 }}>
           <Typography
             component={NextLink}
-            href={`/shop/${product.slug}`}
+            href={productHref(product.slug)}
             variant="h5"
             sx={{
               color: "text.primary",

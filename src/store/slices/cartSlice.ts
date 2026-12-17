@@ -18,6 +18,10 @@ const cartSlice = createSlice({
       if (action.payload) state.lines = action.payload;
       state.hydrated = true;
     },
+    /** Back to "loading", e.g. while another account's cart is fetched */
+    unloadCart() {
+      return initialState;
+    },
     /** Add packs. New lines start at the product's MOQ (less any packs of other colourways). */
     addItem(state, action: PayloadAction<Omit<CartLine, "key">>) {
       const p = action.payload;
@@ -63,7 +67,8 @@ const cartSlice = createSlice({
   },
 });
 
-export const { hydrateCart, addItem, setQuantity, removeItem, clearCart, refreshLines } = cartSlice.actions;
+export const { hydrateCart, unloadCart, addItem, setQuantity, removeItem, clearCart, refreshLines } =
+  cartSlice.actions;
 export default cartSlice.reducer;
 
 // ── Selectors ────────────────────────────────────────────

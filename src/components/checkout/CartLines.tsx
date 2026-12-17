@@ -21,6 +21,7 @@ import {
 import { useGetProductsQuery } from "@/store/api";
 import { minLineQuantity, isPurchasable } from "@/lib/pricing";
 import { formatZAR } from "@/lib/money";
+import { productHref } from "@/lib/products";
 
 /** Applies current prices / stock to cart lines (e.g. after a price change or a colourway selling out) */
 export function useCartRefresh(enabled = true) {
@@ -74,7 +75,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
                 <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
                   <Box
                     component={NextLink}
-                    href={`/shop/${l.slug}`}
+                    href={productHref(l.slug)}
                     sx={{
                       position: "relative",
                       width: compact ? 72 : 96,

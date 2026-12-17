@@ -2,9 +2,11 @@
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import Typography from "@mui/material/Typography";
 import { LogoMark } from "@/components/common/Logo";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearCart } from "@/store/slices/cartSlice";
+import { saveCartNow } from "@/components/auth/CartSync";
 import { resetCheckout } from "@/store/slices/checkoutSlice";
 
 /** Clears the cart and fires a short confetti + heart burst */
@@ -17,6 +19,7 @@ export function SuccessCelebration() {
     if (!hydrated) return;
     dispatch(clearCart());
     dispatch(resetCheckout());
+    void saveCartNow(); // straight away, so a quick refresh can't bring the old cart back
   }, [hydrated, dispatch]);
 
   useEffect(() => {
@@ -63,11 +66,39 @@ export function SuccessCelebration() {
 export function SentOrderNumber() {
   const n = useSearchParams().get("order");
   const valid = n && /^PLP-[A-Z0-9]{6}$/.test(n);
+  const paid = useSearchParams().get("paid") === "1";
+  const label = paid ? "your order" : "Your order";
   return valid ? (
     <>
-      Your order <strong>{n}</strong>
+      {label} <strong>{n}</strong>
     </>
   ) : (
-    <>Your order</>
+    <>{label}</>
+  );
+}
+
+/** Thanks for a PayFast payment (?paid=1), or for an order sent on WhatsApp */
+export function SuccessMessage() {
+  const paid = useSearchParams().get("paid") === "1";
+  return paid ? (
+    <>
+      <Typography sx={{ mt: 2, fontSize: 18 }}>
+        Thank you for your payment for <SentOrderNumber />.
+      </Typography>
+      <Typography color="text.secondary" sx={{ mt: 1 }}>
+        PayFast is confirming it with us. You&rsquo;ll get an email once it&rsquo;s through, and you can
+        follow your order in your account. Then we&rsquo;ll pack your order and courier it to you.
+      </Typography>
+    </>
+  ) : (
+    <>
+      <Typography sx={{ mt: 2, fontSize: 18 }}>
+        <SentOrderNumber /> is on its way to us on WhatsApp.
+      </Typography>
+      <Typography color="text.secondary" sx={{ mt: 1 }}>
+        Make sure you tapped <strong>Send</strong> in WhatsApp. We&rsquo;ll confirm stock and reply with
+        payment details, then courier your packs once payment is received.
+      </Typography>
+    </>
   );
 }

@@ -7,18 +7,15 @@ import { HowItWorks } from "@/components/home/HowItWorks";
 import { FounderTeaser } from "@/components/home/FounderTeaser";
 import { TikTokStrip, WhatsAppCta } from "@/components/home/SocialStrips";
 import { PressBadge, PressBanner } from "@/components/common/PressBanner";
-import { ProductCard } from "@/components/shop/ProductCard";
+import { LiveProductCards } from "@/components/shop/LiveProductCards";
 import { Eyebrow } from "@/components/common/Decor";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { getSettings } from "@/lib/settings";
 import { getPublicProducts } from "@/lib/products";
 
 export default function HomePage() {
   const settings = getSettings();
   const products = getPublicProducts();
-  const featured = (
-    products.filter((p) => p.featured).length ? products.filter((p) => p.featured) : products
-  ).slice(0, 3);
   const typicalMoq = products[0]?.moq ?? 6;
 
   return (
@@ -64,11 +61,7 @@ export default function HomePage() {
             gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 290px), 1fr))",
           }}
         >
-          {featured.map((p) => (
-            <StaggerItem key={p.id}>
-              <ProductCard product={p} />
-            </StaggerItem>
-          ))}
+          <LiveProductCards initialProducts={products} stagger />
         </Stagger>
       </Container>
 

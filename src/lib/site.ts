@@ -21,3 +21,9 @@ export function whatsappLink(number: string, text?: string): string {
   const base = `https://wa.me/${toWaNumber(number)}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
+
+/** Address of the backend, or "" to run without one. Set with NEXT_PUBLIC_API_URL at build time. */
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+
+/** Where the browser remembers the checkout form */
+export const CHECKOUT_DETAILS_KEY = "plp:checkout-details";

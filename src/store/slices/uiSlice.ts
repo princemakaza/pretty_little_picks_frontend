@@ -4,6 +4,8 @@ export type ThemeMode = "light" | "dark" | "system";
 export type Toast = { id: string; message: string; severity: "success" | "info" | "warning" | "error" };
 
 export type UiState = {
+  /** True once the saved theme has been read from the browser */
+  hydrated: boolean;
   theme: ThemeMode;
   cartOpen: boolean;
   toasts: Toast[];
@@ -11,7 +13,7 @@ export type UiState = {
   cartBump: number;
 };
 
-const initialState: UiState = { theme: "system", cartOpen: false, toasts: [], cartBump: 0 };
+const initialState: UiState = { hydrated: false, theme: "system", cartOpen: false, toasts: [], cartBump: 0 };
 
 const uiSlice = createSlice({
   name: "ui",
@@ -19,6 +21,7 @@ const uiSlice = createSlice({
   reducers: {
     hydrateUi(state, action: PayloadAction<Partial<Pick<UiState, "theme">> | undefined>) {
       if (action.payload?.theme) state.theme = action.payload.theme;
+      state.hydrated = true;
     },
     setTheme(state, action: PayloadAction<ThemeMode>) {
       state.theme = action.payload;

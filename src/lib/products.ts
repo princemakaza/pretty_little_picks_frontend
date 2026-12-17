@@ -52,3 +52,10 @@ export function getCategories() {
 export function coverImage(p: PublicProduct): string {
   return p.images[0]?.url ?? p.variants.find((v) => v.imageUrl)?.imageUrl ?? "/brand/logo.png";
 }
+
+/** Products added on the admin page have no pre-built page of their own, so they share /product */
+export function productHref(slug: string): string {
+  return PRODUCTS.some((p) => p.slug === slug)
+    ? `/shop/${slug}`
+    : `/product?pack=${encodeURIComponent(slug)}`;
+}

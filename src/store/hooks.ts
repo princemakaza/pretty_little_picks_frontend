@@ -10,7 +10,7 @@ const noopSubscribe = () => () => {};
 
 /**
  * True once this component has hydrated AND the cart has been loaded from
- * localStorage. Pages are pre-rendered with an empty cart, so anything that
+ * the account (or localStorage without a backend). Pages are pre-rendered with an empty cart, so anything that
  * shows cart contents must wait for this to avoid hydration mismatches.
  */
 export function useCartReady(): boolean {

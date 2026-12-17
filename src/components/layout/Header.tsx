@@ -13,9 +13,12 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import MenuRounded from "@mui/icons-material/MenuRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
+import PersonOutlineRounded from "@mui/icons-material/PersonOutlineRounded";
 import ShoppingBagOutlined from "@mui/icons-material/ShoppingBagOutlined";
 import { Wordmark } from "@/components/common/Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { API_URL } from "@/lib/site";
 import { useAppDispatch, useAppSelector, useCartReady } from "@/store/hooks";
 import { selectCartCount } from "@/store/slices/cartSlice";
 import { openCart } from "@/store/slices/uiSlice";
@@ -82,6 +85,8 @@ function CartButton() {
 export function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { ready, user } = useAuth();
+  const onAuthPage = pathname === "/login" || pathname === "/register";
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
@@ -100,13 +105,13 @@ export function Header() {
     >
       <Container
         maxWidth="lg"
-        sx={{ display: "flex", alignItems: "center", height: { xs: 64, md: 76 }, gap: 1 }}
+        sx={{ display: "flex", alignItems: "center", height: { xs: 64, md: 76 }, gap: { xs: 0, sm: 1 } }}
       >
         <Box
           component={NextLink}
           href="/"
           aria-label="Pretty Little Picks home"
-          sx={{ textDecoration: "none", mr: "auto" }}
+          sx={{ textDecoration: "none", mr: "auto", whiteSpace: "nowrap", flexShrink: 0 }}
         >
           <Wordmark />
         </Box>
@@ -145,6 +150,33 @@ export function Header() {
         </Box>
 
         <ThemeToggle />
+        {API_URL && user && (
+          <IconButton
+            component={NextLink}
+            href="/account"
+            aria-label="Your account"
+            sx={{ color: "primary.main" }}
+          >
+            <PersonOutlineRounded />
+          </IconButton>
+        )}
+        {API_URL && !user && !onAuthPage && (
+          <Button
+            component={NextLink}
+            href={pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`}
+            variant="outlined"
+            size="small"
+            // Keeps its place while we find out whether someone is signed in
+            sx={{
+              visibility: ready ? "visible" : "hidden",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+              px: { xs: 1.5, md: 2.5 },
+            }}
+          >
+            Sign in
+          </Button>
+        )}
         <CartButton />
         <IconButton
           aria-label="Open menu"
@@ -168,7 +200,11 @@ export function Header() {
           </IconButton>
         </Box>
         <List component="nav" aria-label="Mobile">
-          {[{ href: "/", label: "Home" }, ...NAV].map((n, i) => (
+          {[
+            { href: "/", label: "Home" },
+            ...NAV,
+            ...(user?.admin ? [{ href: "/admin", label: "Admin" }] : []),
+          ].map((n, i) => (
             <motion.div
               key={n.href}
               initial={{ opacity: 0, x: 24 }}
