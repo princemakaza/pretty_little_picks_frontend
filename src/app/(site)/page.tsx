@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Box from "@mui/material/Box";
 import { LinkButton } from "@/components/common/Links";
 import Container from "@mui/material/Container";
@@ -12,6 +13,8 @@ import { Eyebrow } from "@/components/common/Decor";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { getSettings } from "@/lib/settings";
 import { getPublicProducts } from "@/lib/products";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   const settings = getSettings();

@@ -4,7 +4,11 @@ import ThemeRegistry from "@/theme/ThemeRegistry";
 import StoreProvider from "@/store/StoreProvider";
 import { fontBody, fontDisplay } from "@/theme/fonts";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
+import { founderFirstName, jsonLdHtml, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
+
+const founder = founderFirstName(getSettings());
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -19,7 +23,16 @@ export const metadata: Metadata = {
     "gift packs",
     "side hustle",
     "Pretty Little Picks",
+    "pamper packs wholesale South Africa",
+    "resell pamper packs",
+    "young entrepreneur South Africa",
+    ...(founder ? [founder, `${founder} Pretty Little Picks`, `${founder} founder`] : []),
   ],
+  ...(founder ? { authors: [{ name: founder }], creator: founder } : {}),
+  publisher: SITE_NAME,
+  category: "shopping",
+  robots: { index: true, follow: true, "max-image-preview": "large" },
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
@@ -42,6 +55,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-ZA" suppressHydrationWarning className={`${fontDisplay.variable} ${fontBody.variable}`}>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLdHtml(organizationJsonLd(getSettings()))}
+        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(websiteJsonLd())} />
         <InitColorSchemeScript attribute="class" defaultMode="system" />
         <ThemeRegistry>
           <StoreProvider>{children}</StoreProvider>

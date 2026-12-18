@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NavLink } from "@/components/common/Links";
 import { notFound } from "next/navigation";
+import { absoluteUrl } from "@/lib/seo";
 import Container from "@mui/material/Container";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Typography from "@mui/material/Typography";
@@ -48,7 +49,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     "@type": "Product",
     name: product.name,
     description: product.shortDescription,
-    image: product.images.map((i) => siteUrl(i.url)),
+    image: product.images.map((i) => absoluteUrl(i.url)),
+    url: siteUrl(`/shop/${product.slug}`),
+    ...(product.category ? { category: product.category.name } : {}),
     brand: { "@type": "Brand", name: "Pretty Little Picks" },
     sku: product.slug,
     offers: {

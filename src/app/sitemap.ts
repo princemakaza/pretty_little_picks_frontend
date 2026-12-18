@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/site";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date();
   const statics = [
     "",
     "/shop",
@@ -19,11 +20,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...statics.map((p) => ({
       url: siteUrl(p || "/"),
+      lastModified,
       changeFrequency: "weekly" as const,
       priority: p === "" ? 1 : 0.7,
     })),
     ...getPublicProducts().map((p) => ({
       url: siteUrl(`/shop/${p.slug}`),
+      lastModified,
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),

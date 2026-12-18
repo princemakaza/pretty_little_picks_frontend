@@ -10,12 +10,20 @@ import { Heart, Sparkle } from "@/components/common/Decor";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { founderLabel } from "@/components/home/FounderTeaser";
 import { getSettings } from "@/lib/settings";
+import { founderFirstName } from "@/lib/seo";
+
+const founder = founderFirstName(getSettings());
 
 export const metadata: Metadata = {
-  title: "Our story",
-  description:
-    "Pretty Little Picks is run by a 13-year-old entrepreneur proving that entrepreneurship has no age limit.",
+  title: founder ? `Our story: meet ${founder}, our 13-year-old founder` : "Our story",
+  description: founder
+    ? `Pretty Little Picks was started by ${founder}, a 13-year-old South African entrepreneur proving that entrepreneurship has no age limit.`
+    : "Pretty Little Picks is run by a 13-year-old entrepreneur proving that entrepreneurship has no age limit.",
   alternates: { canonical: "/our-story" },
+  openGraph: {
+    type: "profile",
+    title: founder ? `Meet ${founder}, founder of Pretty Little Picks` : "Our story · Pretty Little Picks",
+  },
 };
 
 export default function OurStoryPage() {
